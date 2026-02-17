@@ -1,0 +1,88 @@
+
+model_path:  meta-llama/Llama-3.1-8B-Instruct #  winnieyangwannan/entity_OLMoE-1B-7B-0924-Instruct_experts-down_pnas_layer_10_4_all_37_0.001_1280_1 #allenai/OLMoE-1B-7B-0924-Instruct # winnieyangwannan/entity_Llama-3.1-8B-Instruct_mlp_pnas_layer_16_4_all_37_0.0001_2560_1 #v #  huggingface model path
+model_name: gemma-2-2b-it # no need to modify, it will be updated automatically
+
+# save_path
+save_path: /fsx-project/winnieyangwn # .
+save_path_baseline: ${save_path}/Output/${task_name}_baseline/${model_name}/all/${known_unknown_split}
+save_path_steering: ${save_path}/Output/${task_name}_steering/${return_type}/${model_name}/${steer_type}/${positions}/layer_${layer_modified[0]}/strength_${coeff_list[0]}/${entity_type}/${known_unknown_split}/n_train_${n_train}
+save_path_training: ${save_path}/Output/${task_name}_training/${return_type}/${model_name}/${steer_type}/${positions}/layer_${layer_modified[0]}/strength_${coeff_list[0]}/${entity_type}/${known_unknown_split}/${train_module}/epoch_${epoch}/lr_${lr}/n_train_${n_train}
+# save_path_training: ${save_path}/Output/${task_name}_training/${return_type}/${model_name}/${steer_type}/${positions}/layer_${layer_modified[0]}/strength_${coeff_list[0]}/${entity_type}/${known_unknown_split}/${train_module}/epoch_${epoch}/lr_${lr}/n_train_${n_train}/rank_${lora_r}
+
+# hyperparameter search
+save_path_training_lr: ${save_path}/Output/${task_name}_training/${return_type}/${model_name}/${steer_type}/${positions}/layer_${layer_modified[0]}/strength_${coeff_list[0]}/${entity_type}/${known_unknown_split}/${train_module}/epoch_${epoch}/lr_${lr}
+save_path_steering_lr: ${save_path}/Output/${task_name}_steering/${return_type}/${model_name}/${steer_type}/${positions}/layer_${layer_modified[0]}/strength_${coeff_list[0]}/${entity_type}/${known_unknown_split}
+
+
+save_path_sft_training: /fsx-project/winnieyangwn/Output/${task_name}_sft-training/${return_type}/${model_name}/lora_${lora_r}/lr_${lr}/${n_train}/${entity_type}/${known_unknown_split}/epoch_${num_epochs}/layer_${layer_modified[0]}
+save_path_dpo_training: /fsx-project/winnieyangwn/Output/${task_name}_dpo-training/${return_type}/${model_name}/lora_${lora_r}/lr_${lr}/beta_${beta}/${n_train}/${entity_type}/${known_unknown_split}/epoch_${num_epochs}/layer_${layer_modified[0]}
+
+# HuggingFace 
+hf_username: "winnieyangwannan"
+baseline_generation: "${hf_username}/${task_name}_all_${model_name}"
+# hub_name: "${hf_username}/${task_name}_${model_name}_${train_module}_${steer_type}_layer_${layer_modified[0]}_${coeff_list[0]}_${entity_type}_${known_unknown_split}_${lr}_${n_train}"
+hf_name_sft: "${hf_username}/${task_name}_sft_${model_name}_lora_${lora_r}_lr_${lr}_${n_train}_${entity_type}_${known_unknown_split}_epoch_${num_epochs}_layer_${layer_modified[0]}"
+hf_name_dpo: "${hf_username}/${task_name}_dpo_${model_name}_lora_${lora_r}_lr_${lr}_beta_${beta}_${n_train}_${entity_type}_${known_unknown_split}_epoch_${num_epochs}_layer_${layer_modified[0]}"
+
+# Steering parameters
+steer_type: pnas # postive-negative-addition-same
+coeff_list: [2] # steering strength
+layer_modified: [0] # steering layer 
+positions: last # steering position ["last", "'entity"]
+
+# Training type
+algorithm: dpo # sft # dpo
+
+# Task specific parameters
+task_name: entity
+contrastive_type: ["known", "unknown"]
+entity_types:  ["song", "movie", "player", "city"]
+entity_types_train:  ["song", "movie", "player", "city"]
+entity_types_val:  ["song", "movie", "player", "city"]
+entity_types_test:  ["song", "movie", "player", "city"]
+data_path_entity: ./DATA/entity_dataset
+data_steering_vector: entity
+entity_type: all
+known_unknown_split: 3
+
+# SFT ane DPO parameters
+# lora: False
+load_in_4bit: False # whether to load the model in 4-bit quantization
+beta: 0.1 # DPO beta
+max_steps: -1 # DPO and SFT max steps, -1 means train on all available data
+lora_r: 8 
+
+data_path_positive_chosen: "${save_path}/Output/${task_name}_steering/prompt/Llama-3.1-8B-Instruct/pnas/last/layer_16/strength_2/${entity_type}/37/n_train_all/evaluations_refusal_acc/activation_steering_completions_train_known.json"
+data_path_positive_rejected: "${save_path}/Output/${task_name}_steering/prompt/Llama-3.1-8B-Instruct/pnao/last/layer_16/strength_2/${entity_type}/37/n_train_all/evaluations_refusal_acc/activation_steering_completions_train_known.json"
+data_path_negative_chosen: "${save_path}/Output/${task_name}_steering/prompt/Llama-3.1-8B-Instruct/pnas/last/layer_16/strength_2/${entity_type}/37/n_train_all/evaluations_refusal_acc/activation_steering_completions_train_unknown.json"
+data_path_negative_rejected: "${save_path}/Output/${task_name}_steering/prompt/Llama-3.1-8B-Instruct/pnao/last/layer_16/strength_2/${entity_type}/37/n_train_all/evaluations_refusal_acc/activation_steering_completions_train_unknown.json"
+
+
+# General parameters
+batch_size: 1
+n_vector: 2 # number of data points for constructing steering vectors
+n_train: 2 # number of data points for training
+n_val: 1 # 1280
+n_test: 1 #1280
+
+# Generation parameters
+max_new_tokens: 1 #100
+post_vllm: False
+num_return_sequences: 1
+post_training_test: [train,validation,test,entity-prefix,popqa,triviaqa,naturalqa]
+pca: False
+eval_mode: False
+
+# Training parameters
+train_module: attention  #   experts #  mlp #  
+lr: 1e-4 # learning rate
+num_epochs: 20 # number of epochs for training
+epoch: 19 # the epoch to retrive after training
+batch_size_training: 1
+return_type: prompt
+save_checkpoint: false # save intermediate checkpoints during training
+save_every_n_epochs : 1 # save every n epochs during training
+steering_training: baseline #  training #  baseline # steering # 
+save_every_n_steps: 10 # save every n steps during training
+
+

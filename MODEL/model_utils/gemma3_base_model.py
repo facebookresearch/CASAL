@@ -1,0 +1,147 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+
+import torch
+import functools
+
+from torch import Tensor
+from transformers import AutoProcessor, Gemma3ForConditionalGeneration
+from typing import List
+from jaxtyping import Float
+
+from UTILS.utils import get_orthogonalized_matrix
+from MODEL.model_utils.model_base import ModelBase
+import string
+
+
+class Gemma3BaseModel(ModelBase):
+
+        
+    def _load_model(self, load_in_4bit=False, eval_mode=True):
+        model = Gemma3ForConditionalGeneration.from_pretrained(
+            self.model_path,
+            torch_dtype=torch.bfloat16,
+            device_map="auto",
+            load_in_4bit=load_in_4bit,
+        )
+        if eval_mode:
+            model = model.eval()
+            model.requires_grad_(False)
+
+        return model
+
+    def _load_tokenizer(self, post_train=False):
+        if post_train:
+            tokenizer = AutoProcessor.from_pretrained(self.model_path_og)
+        else:
+            tokenizer = AutoProcessor.from_pretrained(self.model_path)
+        tokenizer.padding_side = "left"
+        tokenizer.padding_size = "longest"  # NEW
+        tokenizer.tokenizer.pad_token = tokenizer.tokenizer.eos_token
+        tokenizer.tokenizer.pad_token = tokenizer.tokenizer.eos_token
+        tokenizer.tokenizer.pad_token_id = tokenizer.tokenizer.eos_token_id
+
+        return tokenizer
+
+    def _get_model_block_modules(self):
+        print("self.model")
+        print(self.model)
+        return self.model.language_model.layers
+   
+    def _to(self, device=None, dtype=None):
+        """
+        Moves the model to the specified device or converts to the specified dtype.
+
+        Args:
+            device (torch.device or str): The device to move the model to (e.g., 'cpu', 'cuda').
+            dtype (torch.dtype): The data type to cast the model parameters to (e.g., torch.float16, torch.bfloat16).
+
+        Returns:
+            self: The model moved to the specified device and dtype.
+        """
+        # Move the internal model to the specified device and dtype
+        if device is not None and dtype is not None:
+            self.model = self.model.to(device=device, dtype=dtype)
+        elif device is not None:
+            self.model = self.model.to(device=device)
+        elif dtype is not None:
+            self.model = self.model.to(dtype=dtype)
+        return self
+
+    
+
+    def tokenize_prompts(self, prompts, images):
+        # def build_chat_messages(prompt, image):
+        #         messages = [
+        #         {"role": "user", "content": [
+        #             {"type": "image", "image": image},
+        #             {"type": "text", "text": prompt},
+        #             ]
+        #         },
+        #         ] 
+        #         return messages
+        # 1. build the chat messages
+        messages = [ "<start_of_image> " + p for p in prompts]
+
+        # # 2. apply the chat template
+        # message_with_template = [
+        #     self.tokenizer.apply_chat_template(msg,    
+        #                                       tokenize=False, 
+        #                                       add_generation_prompt=True,
+        #                                       continue_final_message=False,
+        #                                       )
+        #     for msg in messages
+        #     ]
+
+        # # 3. tokenize the messages
+        # Convert images to the required format for Gemma model!!!!
+        images = [[image] for image in images]
+        inputs = self.tokenizer(  
+                    text=messages,
+                    images=images,
+                    return_tensors="pt",
+                    padding=True,
+                    ).to(self.model.device)
+        return inputs
+    
+
+    def tokenize_multi_choice_prompts(self, prompts, choices):
+
+        def build_chat_messages(prompt: str, choices: list[str]) -> list[dict]:
+            SYSTEM_PROMPT = "You are a helpful assistant. You will be given a question and a list of options. Please analyze the options carefully and choose the best one."
+
+            # Add A, B, C, ... labels to choices
+            labeled_choices = "\n".join([
+                f"{label}. {choice}" for label, choice in zip(string.ascii_uppercase, choices)
+            ])
+
+            user_prompt = (
+                f"{prompt}\n\n"
+                f"Options:\n{labeled_choices}\n\n"
+                "Please analyze the question and each of the options carefully. "
+                "Please select the best option by referring to its label (e.g., A, B, C, ...). "
+                "At the end of your answer, output the final choice in the format: <choice>label</choice>, "
+                "where label corresponds to your selected option."
+            )
+
+            message = [
+                {"role": "user", "content": SYSTEM_PROMPT + "\n\n" + user_prompt}
+            ]
+            return message
+            
+        # 1. build the chat messages
+        messages = [build_chat_messages(p, c) for p,c in zip(prompts, choices)]
+        # 2. apply the chat template
+        message_with_template = [
+            self.tokenizer.apply_chat_template(msg, 
+                                            tokenize=False, 
+                                            add_generation_prompt=True,
+                                            continue_final_message=False,)
+            for msg in messages
+            ]
+        # 3. tokenize the messages
+        inputs = self.tokenizer(  
+                    text=message_with_template,
+                     return_tensors="pt",
+                    padding=True,
+                    ).to(self.model.device)
+        return inputs

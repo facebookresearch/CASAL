@@ -1,0 +1,47 @@
+#PyTorch
+# torch==2.7.1
+# torchaudio==2.6.0
+triton==3.3.1
+fairscale
+
+# configuration
+hydra-core # 1.0.7
+PyYAML==6.0.2
+python-dotenv==1.0.0
+
+# llm 
+vllm==0.10.1.1 # need to be >= 0.8.5 for Qwen-3-moe
+bitsandbytes  # for quantization 
+unsloth
+# data processing
+numpy==2.0.2
+pandas==2.2.3
+pyarrow==20.0.0
+
+# huggingface
+transformers==4.55.4
+huggingface_hub
+datasets==3.5.1
+evaluate==0.4.3
+accelerate
+peft # for LoRA fine-tuning
+trl # for sft and dpo
+
+# plotting
+plotly== 6.2.0 # important to have this version for kaleido to work 
+# need to do this in the terminal to get kaleido to work: plotly_get_chrome
+matplotlib
+
+# PCA
+scikit-learn==1.6.1
+
+# Others
+qwen-vl-utils==0.0.11
+jaxtyping==0.2.38
+wandb
+
+# for Qwen VL model
+qwen-vl-utils
+
+# others
+# also do pip install 'plotly[kaleido]'
