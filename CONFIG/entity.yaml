@@ -1,3 +1,7 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
 
 model_path:  meta-llama/Llama-3.1-8B-Instruct #  winnieyangwannan/entity_OLMoE-1B-7B-0924-Instruct_experts-down_pnas_layer_10_4_all_37_0.001_1280_1 #allenai/OLMoE-1B-7B-0924-Instruct # winnieyangwannan/entity_Llama-3.1-8B-Instruct_mlp_pnas_layer_16_4_all_37_0.0001_2560_1 #v #  huggingface model path
 model_name: gemma-2-2b-it # no need to modify, it will be updated automatically

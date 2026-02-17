@@ -1,4 +1,7 @@
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
 
 from MODEL.model_utils.llama3_model import Llama3Model
 # from MODEL.model_utils.llama_vision_model import Llama3VisionModel

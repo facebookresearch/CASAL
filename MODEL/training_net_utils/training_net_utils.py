@@ -1,3 +1,8 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+
 import torch
 from torch.utils.data import Dataset
 import torch.nn.functional as F
@@ -7,8 +12,6 @@ import pandas as pd
 import plotly.io as pio
 import os
 import copy
-# Copyright (c) Meta Platforms, Inc. and affiliates.
-# This software may be used and distributed in accordance with the terms of the Llama 3 Community License Agreement.
 
 import torch
 import torch.nn.functional as F

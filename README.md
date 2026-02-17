@@ -1,3 +1,10 @@
+<!--
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+This source code is licensed under the MIT license found in the
+LICENSE file in the root directory of this source tree.
+-->
+
 <div align="center">
   <img src="castle.png" alt="CASAL Logo" width="80" height="80" style="vertical-align: middle; margin-right: 15px;">
   <h1 style="display: inline; vertical-align: middle;">
@@ -138,3 +145,7 @@ If you use CASAL in your research, please cite:
 }
 ```
 
+
+
+## License
+CASAL is MIT licensed, as found in the LICENSE file.
