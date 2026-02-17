@@ -4,8 +4,6 @@
 # LICENSE file in the root directory of this source tree.
 
 #PyTorch
-# torch==2.7.1
-# torchaudio==2.6.0
 triton==3.3.1
 fairscale
 
@@ -15,7 +13,6 @@ PyYAML==6.0.2
 python-dotenv==1.0.0
 
 # llm 
-vllm==0.10.1.1 # need to be >= 0.8.5 for Qwen-3-moe
 bitsandbytes  # for quantization 
 unsloth
 # data processing
@@ -29,8 +26,7 @@ huggingface_hub
 datasets==3.5.1
 evaluate==0.4.3
 accelerate
-peft # for LoRA fine-tuning
-trl # for sft and dpo
+
 
 # plotting
 plotly== 6.2.0 # important to have this version for kaleido to work 
@@ -49,4 +45,3 @@ wandb
 qwen-vl-utils
 
 # others
-# also do pip install 'plotly[kaleido]'
