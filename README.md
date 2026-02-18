@@ -61,7 +61,7 @@ conda activate casal
 1. Clone the code base:
 
 ```bash
-git clone https://github.com/winnieyangwannan/CASAL.git
+git clone https://github.com/facebookresearch/CASAL.git
 ```
 
 - stall dependencies:
