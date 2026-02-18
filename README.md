@@ -137,11 +137,13 @@ python run_post_casal_eval.py
 If you use CASAL in your research, please cite:
 
 ```bibtex
-@misc{casal2026,
-  title={Contrastive Activation Steering for Activation Training (CASAL)},
-  author={Winnie Yang},
-  year={2026},
-  url={https://github.com/winnieyangwannan/CASAL}
+@inproceedings{
+yang2026hallucination,
+title={Hallucination Reduction with CASAL:  Contrastive Activation Steering for Amortized Learning},
+author={Wannan Yang and Xinchi Qiu and Lei Yu and Yuchen Zhang and Aobo Yang and Narine Kokhlikyan and Nicola Cancedda and Diego Garcia-Olano},
+booktitle={The Fourteenth International Conference on Learning Representations},
+year={2026},
+url={https://openreview.net/forum?id=YM3RcI3q0E}
 }
 ```
 
