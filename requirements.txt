@@ -21,7 +21,7 @@ pandas==2.2.3
 pyarrow==20.0.0
 
 # huggingface
-transformers==4.55.4
+transformers==5.0.0rc3
 huggingface_hub
 datasets==3.5.1
 evaluate==0.4.3
